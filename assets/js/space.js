@@ -123,7 +123,7 @@
     function go() {
       if (started) return; started = true;
       var run = function () {
-        import("./scene3d.js").then(function (m) { m.start(); })
+        import("./scene3d.js?v=20261217b").then(function (m) { m.start(); })
           .catch(function (err) { console.warn("3D scene unavailable, keeping the static image.", err); });
       };
       if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 800);
