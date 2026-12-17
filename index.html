@@ -26,92 +26,93 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" id="progress" aria-hidden="true"></div>
 
-<header class="header">
-  <a class="logo" href="#home" aria-label="MO, back to top">MO</a>
-  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-    <span></span><span></span><span></span>
-  </button>
-</header>
-
-<!-- Full screen menu (all screen sizes) -->
-<nav class="menu" id="menu" aria-label="Main">
-  <ul>
-    <li><a href="#home" data-spy="home">Home</a></li>
-    <li><a href="#work" data-spy="work">Work</a></li>
-    <li><a href="#contact" data-spy="contact">Contact</a></li>
-  </ul>
-</nav>
-
-<!-- Numbered side nav (large screens only) -->
-<nav class="side-nav" aria-label="Sections">
+<!-- Numbered page nav (large screens only) -->
+<nav class="side-nav" aria-label="Pages">
   <ul>
     <li><a href="#home" data-spy="home" data-n="01"><span>Home</span></a></li>
-    <li><a href="#work" data-spy="work" data-n="02"><span>Work</span></a></li>
-    <li><a href="#contact" data-spy="contact" data-n="03"><span>Contact</span></a></li>
+    <li><a href="#experience" data-spy="experience" data-n="02"><span>Experience</span></a></li>
+    <li><a href="#work" data-spy="work" data-n="03"><span>Work</span></a></li>
+    <li><a href="#contact" data-spy="contact" data-n="04"><span>Contact</span></a></li>
   </ul>
 </nav>
+
+<!-- The 3D astronaut floats over every page; scrolling moves him from pose to pose -->
+<canvas class="astro" id="astro" aria-hidden="true"></canvas>
 
 <main id="main">
 
-  <!-- HOME -->
-  <section class="hero" id="home" aria-labelledby="hero-title">
-    <div class="wrap hero__grid">
-      <div class="hero__text">
-        <h1 id="hero-title">
-          <span class="line"><span>Hi, I'm Mo.</span></span>
-          <span class="line"><span>Your Graphic</span></span>
-          <span class="line"><span>Designer</span></span>
-        </h1>
-        <p class="lead fade-up" style="--d:.55s">I design emails people actually read.</p>
-        <div class="actions fade-up" style="--d:.7s">
-          <a class="btn" href="#work"><span class="btn__bg"></span>See my work
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-          </a>
-          <a class="link" href="#contact">Get in touch</a>
-        </div>
-        <ul class="stats fade-up" id="stats" style="--d:.85s" aria-label="At a glance">
-          <li><strong>6+</strong><span>Years of experience</span></li>
-          <li><strong>100+</strong><span>Brands served</span></li>
-          <li><strong>6000+</strong><span>Emails created</span></li>
-        </ul>
+  <!-- 01 HOME -->
+  <section class="scene home" id="home" data-scene="0" aria-labelledby="hero-title">
+    <div class="scene__inner wrap">
+      <h1 id="hero-title" class="xin">
+        <span class="line"><span>Hi, I'm Mo.</span></span>
+        <span class="line"><span>Your Graphic</span></span>
+        <span class="line"><span>Designer</span></span>
+      </h1>
+      <p class="lead xin" style="--d:.35s">I design emails people actually read.</p>
+      <div class="actions xin" style="--d:.5s">
+        <a class="btn" href="#work"><span class="btn__bg"></span>See my work
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="link" href="#contact">Get in touch</a>
       </div>
+      <a class="scroll-cue xin" href="#experience" style="--d:.9s"><span>Scroll</span><i aria-hidden="true"></i></a>
     </div>
-    <div class="hero__stage" id="stage">
-      <img class="hero__img" src="assets/img/astronaut.webp" width="511" height="463" alt="" decoding="async">
-      <canvas class="hero__3d" id="astro" aria-hidden="true"></canvas>
+    <img class="home__photo" src="assets/img/astronaut.webp" width="511" height="463" alt="" decoding="async">
+  </section>
+
+  <!-- 02 EXPERIENCE -->
+  <section class="scene exp" id="experience" data-scene="1" aria-labelledby="exp-title">
+    <div class="scene__inner wrap">
+      <h2 id="exp-title" class="sr-only">Experience</h2>
+      <ul class="stats" id="stats">
+        <li class="xin" style="--d:.1s"><strong data-count="6">6+</strong><span>Years of experience</span></li>
+        <li class="xin" style="--d:.22s"><strong data-count="100">100+</strong><span>Brands served</span></li>
+        <li class="xin" style="--d:.34s"><strong data-count="6000">6000+</strong><span>Emails created</span></li>
+      </ul>
     </div>
   </section>
 
-  <!-- WORK -->
-  <section class="section" id="work" aria-labelledby="work-title">
-    <div class="wrap">
-      <div class="section__head reveal">
-        <h2 id="work-title">My work</h2>
-        <p>Tap a project to see the designs.</p>
+  <!-- 03 WORK: vertical scrolling moves the catalogue sideways -->
+  <section class="scene work" id="work" data-scene="2" aria-labelledby="work-title">
+    <div class="work__pin">
+      <div class="work__head wrap">
+        <h2 id="work-title" class="xin" style="--d:.08s">My Work</h2>
+        <p class="work__hint xin" style="--d:.2s"><span class="hint-mouse">Click a project to see the designs.</span><span class="hint-touch">Tap a project to see the designs.</span></p>
       </div>
-      <div class="grid" id="grid"></div>
-      <noscript><p class="lead">Please enable JavaScript to browse the projects, or <a href="https://drive.google.com/drive/folders/1ox5c9u2JPeI6uI7teL4J5isp4RMNqBIj">view the email examples here</a>.</p></noscript>
+      <div class="rail" id="rail">
+        <div class="track" id="track" role="list"></div>
+      </div>
+      <div class="work__foot wrap xin" style="--d:.3s">
+        <span class="work__count" id="work-count" aria-hidden="true">01 / 20</span>
+        <span class="work__bar" aria-hidden="true"><i id="work-bar"></i></span>
+      </div>
+      <noscript><p class="wrap">Please enable JavaScript to browse the projects, or <a href="https://drive.google.com/drive/folders/1ox5c9u2JPeI6uI7teL4J5isp4RMNqBIj">view the email examples here</a>.</p></noscript>
     </div>
   </section>
 
-  <!-- CONTACT -->
-  <section class="section contact" id="contact" aria-labelledby="contact-title">
-    <div class="wrap reveal contact__grid">
-      <h2 id="contact-title" class="big">Ready to elevate<br>your emails?<br>Let's talk.</h2>
+  <!-- 04 CONTACT -->
+  <section class="scene contact" id="contact" data-scene="3" aria-labelledby="contact-title">
+    <div class="scene__inner wrap">
+      <h2 id="contact-title" class="big">
+        <span class="line"><span>Ready to</span></span>
+        <span class="line"><span>elevate</span></span>
+        <span class="line"><span>your emails?</span></span>
+        <span class="line"><span>Let's talk.</span></span>
+      </h2>
       <ul class="contact__list">
-        <li><a class="crow" id="copy-email" href="mailto:mohamed.elbatch@gmail.com?subject=Project%20enquiry" data-copy="mohamed.elbatch@gmail.com">
+        <li class="xin" style="--d:.35s"><a class="crow" id="copy-email" href="mailto:mohamed.elbatch@gmail.com?subject=Project%20enquiry" data-copy="mohamed.elbatch@gmail.com">
           <span class="crow__text"><span class="crow__label" id="copy-label">Email</span><span class="crow__value">mohamed.elbatch@gmail.com</span></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
-        <li><a class="crow" href="https://www.upwork.com/fl/moodesign" target="_blank" rel="noopener">
+        <li class="xin" style="--d:.45s"><a class="crow" href="https://www.upwork.com/fl/moodesign" target="_blank" rel="noopener">
           <span class="crow__text"><span class="crow__label">Upwork</span><span class="crow__value">Hire me on Upwork</span></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
       </ul>
     </div>
+    <!-- The planet: a view over the top of the Earth, drawn in 3D when the browser allows it -->
+    <div class="earth" id="earth" aria-hidden="true"><canvas id="earth-canvas"></canvas></div>
   </section>
 </main>
-
-<!-- The planet: a view over the top of the Earth, drawn in 3D when the browser allows it -->
-<div class="earth" id="earth" aria-hidden="true"><canvas id="earth-canvas"></canvas></div>
 
 <footer class="footer">
   <div class="wrap"><p>&copy; <span id="year">2026</span> MOdesign. All rights reserved.</p>

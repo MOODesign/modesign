@@ -1,4 +1,4 @@
-/* 3D scene: the floating astronaut in the hero and the planet above the footer.
+/* 3D scene: the astronaut who floats from page to page, and the planet on the contact page.
    Loaded on demand (after the intro) and only when the browser can handle it.
    If anything fails, the static astronaut photo simply stays in place. */
 import * as THREE from 'three';
@@ -35,13 +35,13 @@ function loop(render, isActive, fps = 60) {
 /* ======================================================================
    ASTRONAUT
    ====================================================================== */
-export async function startAstronaut(stage, canvas) {
-  const renderer = makeRenderer(canvas, coarse ? 1.75 : 2);
+export async function startAstronaut(canvas) {
+  const renderer = makeRenderer(canvas, coarse ? 1.5 : 1.75);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
+  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
 
   // soft, low-contrast studio light: no reflections, so the suit and visor stay matte like the original photo
   scene.add(new THREE.HemisphereLight(0xeaf0ff, 0x2b3050, 1.25));
@@ -103,64 +103,145 @@ export async function startAstronaut(stage, canvas) {
   const clip = gltf.animations[0];
   if (clip) mixer.clipAction(clip).play();
 
-  // framing: measure the real animated bounds (the float lifts the body), then centre the model on its own middle
-  const FRAME = { cy: 1.2, h: 3.0, w: 2.4 };
-  if (clip) {
-    const act = mixer.clipAction(clip), box = new THREE.Box3(), one = new THREE.Box3();
-    for (let t = 0; t < clip.duration; t += clip.duration / 12) {
-      mixer.setTime(t); gltf.scene.updateMatrixWorld(true);
+  // centre the model on the middle of its real animated bounds (the float lifts the body)
+  let modelH = 1.8;
+  {
+    const box = new THREE.Box3(), one = new THREE.Box3();
+    const steps = clip ? 12 : 1;
+    for (let i = 0; i < steps; i++) {
+      if (clip) mixer.setTime(i * clip.duration / steps);
+      gltf.scene.updateMatrixWorld(true);
       one.makeEmpty().expandByObject(gltf.scene, true); box.union(one);
     }
-    mixer.setTime(0); act.time = 0;
+    if (clip) mixer.setTime(0);
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-    gltf.scene.position.x -= c.x; gltf.scene.position.z -= c.z;
-    FRAME.cy = c.y; FRAME.h = sz.y * 1.16; FRAME.w = Math.max(sz.x * 1.2, 1.2);
+    gltf.scene.position.sub(c);
+    modelH = sz.y;
   }
+  // the head bone: if the clip does not animate it, keep its rest pose to rotate from
+  const headAnimated = !!(head && clip && clip.tracks.some(t => t.name.startsWith(head.name + '.quaternion')));
+  const headRest = head ? head.quaternion.clone() : null;
+
+  /* ---------- poses, one per page ----------
+     x, y: where the body's centre sits on screen (-0.5 left/bottom … 0.5 right/top)
+     s:    body length as a share of the screen height (bigger than 1 = partly off screen)
+     r:    rotation in degrees [x, y, z] (z 90 = lying sideways, z 180 = upside down)
+     look: how much the head and body follow the cursor (0 … 1)
+     head: extra head turn [down/up, left/right] in degrees */
+  const D2R = Math.PI / 180;
+  const WIDE = {
+    home:    { x: 0.255, y: -0.54, s: 1.36, r: [6, -16, 2],  look: 1, head: [0, 0] },
+    exp:     { x: 0.255, y: -0.54, s: 1.36, r: [6, -16, 2],  look: 1, head: [0, 0] },
+    work:    { x: 0.255, y: -0.3, s: 1.25, r: [6, -12, 2],  look: 1, head: [0, 0] },
+    contact: { x: 0.255, y: -0.54, s: 1.36, r: [6, -16, 2],  look: 1, head: [0, 0] },
+  };
+  const TALL = {
+    home:    { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
+    exp:     { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
+    work:    { x: 0.12, y: -0.36, s: 0.9, r: [6, -8, 2],   look: 1, head: [0, 0] },
+    contact: { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
+  };
+  const qOf = r => new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0] * D2R, r[1] * D2R, r[2] * D2R, 'XYZ'));
+  function prep(set) { const o = {}; for (const k in set) o[k] = Object.assign({ q: qOf(set[k].r) }, set[k]); return o; }
+  const P_WIDE = prep(WIDE), P_TALL = prep(TALL);
+
+  // scroll stops: each page's pose is reached when that page fills the screen.
+  // the Work page holds its pose for the whole sideways catalogue.
+  const ids = ['home', 'experience', 'work', 'contact'];
+  const els = ids.map(id => document.getElementById(id));
+  let stops = [];
+  function measure() {
+    const y0 = scrollY, vh = innerHeight, maxS = Math.max(0, document.documentElement.scrollHeight - vh);
+    const top = el => el ? el.getBoundingClientRect().top + y0 : 0;
+    const P = (innerWidth / innerHeight) < 1 || innerWidth < 760 ? P_TALL : P_WIDE;
+    const w = els[2];
+    stops = [
+      { y: 0, p: P.home },
+      { y: Math.min(maxS, top(els[1])), p: P.exp },
+      { y: Math.min(maxS, top(w)), p: P.work },
+      { y: Math.min(maxS, top(w) + Math.max(0, (w ? w.offsetHeight : 0) - vh)), p: P.work },
+      { y: Math.min(maxS, top(els[3])), p: P.contact },
+    ];
+  }
+  const smooth = t => t * t * (3 - 2 * t);
+  const tmpQ = new THREE.Quaternion();
+  function target(out) {
+    const y = scrollY;
+    let i = 0;
+    while (i < stops.length - 2 && y >= stops[i + 1].y) i++;
+    const a = stops[i], b = stops[i + 1];
+    const t = b.y > a.y ? smooth(Math.max(0, Math.min(1, (y - a.y) / (b.y - a.y)))) : 1;
+    out.x = a.p.x + (b.p.x - a.p.x) * t; out.y = a.p.y + (b.p.y - a.p.y) * t; out.s = a.p.s + (b.p.s - a.p.s) * t;
+    out.look = a.p.look + (b.p.look - a.p.look) * t;
+    out.hx = a.p.head[0] + (b.p.head[0] - a.p.head[0]) * t; out.hy = a.p.head[1] + (b.p.head[1] - a.p.head[1]) * t;
+    out.q.copy(a.p.q).slerp(b.p.q, t);
+    // a little extra tumble in the middle of a journey, so the move feels weightless
+    out.spin = Math.sin(t * Math.PI) * (a.p.r.join() === b.p.r.join() && a.p.y === b.p.y ? 0 : 1);
+    return out;
+  }
+
+  // camera: fixed; the model is placed in screen terms using the visible height at z = 0
+  const DIST = 16;
+  camera.fov = 24; camera.position.set(0, 0, DIST); camera.lookAt(0, 0, 0);
+  let viewH = 1, viewW = 1;
   function fit() {
-    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    const vf = THREE.MathUtils.degToRad(camera.fov);
-    const distH = (FRAME.h / 2) / Math.tan(vf / 2);
-    const distW = (FRAME.w / 2) / (Math.tan(vf / 2) * camera.aspect);
-    const d = Math.max(distH, distW);
-    camera.position.set(0, FRAME.cy, d); camera.lookAt(0, FRAME.cy, 0);
-    camera.updateProjectionMatrix();
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    viewH = 2 * DIST * Math.tan(camera.fov * D2R / 2); viewW = viewH * camera.aspect;
+    measure();
   }
-  fit(); new ResizeObserver(fit).observe(stage);
+  fit();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
+  addEventListener('load', measure);
+  new ResizeObserver(() => measure()).observe(document.body);
 
   // pointer: desktop follows the cursor, phones follow a finger and otherwise drift on their own
   const tgt = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
   let lastMove = -1e9;
-  addEventListener('pointermove', e => {
-    tgt.x = (e.clientX / innerWidth) * 2 - 1; tgt.y = (e.clientY / innerHeight) * 2 - 1; lastMove = performance.now();
-  }, { passive: true });
-  addEventListener('pointerdown', e => {
-    tgt.x = (e.clientX / innerWidth) * 2 - 1; tgt.y = (e.clientY / innerHeight) * 2 - 1; lastMove = performance.now();
-  }, { passive: true });
+  const aim = e => { tgt.x = (e.clientX / innerWidth) * 2 - 1; tgt.y = (e.clientY / innerHeight) * 2 - 1; lastMove = performance.now(); };
+  addEventListener('pointermove', aim, { passive: true });
+  addEventListener('pointerdown', aim, { passive: true });
 
-  let onScreen = true;
-  whenVisible(stage, v => (onScreen = v), '100px');
-  const active = () => onScreen && !document.hidden;
-  const hd = new THREE.Euler(), hq = new THREE.Quaternion();
+  const goal = { x: 0, y: 0, s: 1, look: 1, hx: 0, hy: 0, q: new THREE.Quaternion(), spin: 0 };
+  const now = { x: 0, y: 0, s: 1, look: 1, hx: 0, hy: 0, q: new THREE.Quaternion(), spin: 0 };
+  target(now);
+  const pivot = new THREE.Group(); scene.add(pivot); pivot.add(root);
+  const lookQ = new THREE.Quaternion(), lookE = new THREE.Euler(), hd = new THREE.Euler(), hq = new THREE.Quaternion();
 
   loop((dt, t) => {
+    target(goal);
+    const k = 1 - Math.exp(-dt * 4.2);
+    now.x += (goal.x - now.x) * k; now.y += (goal.y - now.y) * k; now.s += (goal.s - now.s) * k;
+    now.look += (goal.look - now.look) * k; now.hx += (goal.hx - now.hx) * k; now.hy += (goal.hy - now.hy) * k;
+    now.spin += (goal.spin - now.spin) * k;
+    now.q.slerp(goal.q, k);
+
     // idle sway keeps it alive on phones and when the cursor is still
     const idle = performance.now() - lastMove > (coarse ? 1200 : 2500);
     const ix = Math.sin(t * 0.45) * 0.5, iy = Math.sin(t * 0.33 + 1) * 0.25;
     const tx = idle ? ix : tgt.x, ty = idle ? iy : tgt.y;
-    const k = 1 - Math.exp(-dt * 3.2);
-    cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
-    root.rotation.y = cur.x * 0.55;
-    root.rotation.x = cur.y * 0.16;
-    root.position.x = cur.x * 0.08;
-    mixer.update(dt);
-    if (head) { hd.set(0, 0, 0); head.quaternion.multiply(hq.setFromEuler(hd.set(cur.y * 0.25, cur.x * 0.35, 0))); }
-    renderer.render(scene, camera);
-  }, active, coarse ? 45 : 60);
+    const kc = 1 - Math.exp(-dt * 3.2);
+    cur.x += (tx - cur.x) * kc; cur.y += (ty - cur.y) * kc;
 
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stage.classList.remove('has-3d'); });
-  stage.classList.add('has-3d');
+    const scale = now.s * viewH / modelH;
+    pivot.position.set(now.x * viewW, now.y * viewH + Math.sin(t * 0.8) * 0.012 * viewH, 0);
+    pivot.scale.setScalar(scale);
+    // body: the page pose, a gentle cursor lean, and a soft tumble while travelling between pages
+    lookQ.setFromEuler(lookE.set(cur.y * 0.14 * now.look, cur.x * 0.45 * now.look, now.spin * 0.12, 'YXZ'));
+    pivot.quaternion.copy(lookQ).multiply(now.q);
+
+    mixer.update(dt);
+    if (head) {
+      hd.set(cur.y * 0.25 * now.look + now.hx * D2R, cur.x * 0.35 * now.look + now.hy * D2R, 0);
+      if (headAnimated) head.quaternion.multiply(hq.setFromEuler(hd));
+      else head.quaternion.copy(headRest).multiply(hq.setFromEuler(hd));
+    }
+    renderer.render(scene, camera);
+  }, () => !document.hidden, coarse ? 45 : 60);
+
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); doc.classList.remove('has-astro'); });
+  doc.classList.add('has-astro');
 }
 
 /* ======================================================================
@@ -242,7 +323,7 @@ export function startEarth(wrap, canvas) {
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((halfW / aspect) / 4));
     camera.updateProjectionMatrix();
     const topOfView = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * 4;   // world y at the top edge
-    sys.position.y = topOfView * 0.72 - 1;                                     // top of the planet sits ~14% down the canvas
+    sys.position.y = topOfView * 0.5 - 1;                                      // top of the planet sits 25% down the canvas, below the soft top edge
   }
   fit(); new ResizeObserver(fit).observe(wrap);
 
@@ -277,8 +358,8 @@ export function startEarth(wrap, canvas) {
 export function start() {
   const probe = document.createElement('canvas');
   if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
-  const stage = document.getElementById('stage'), astro = document.getElementById('astro');
+  const astro = document.getElementById('astro');
   const earth = document.getElementById('earth'), ec = document.getElementById('earth-canvas');
   if (earth && ec) { try { startEarth(earth, ec); } catch (err) { console.warn('earth', err); } }
-  if (stage && astro && !reduce) startAstronaut(stage, astro).catch(err => console.warn('astronaut', err));
+  if (astro && !reduce) startAstronaut(astro).catch(err => console.warn('astronaut', err));
 }

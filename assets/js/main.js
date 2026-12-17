@@ -42,40 +42,57 @@
     setTimeout(function () { t0 = performance.now(); requestAnimationFrame(tick); }, HOLD);
   })();
 
-  /* ---------- Full screen menu ---------- */
-  var toggle = $(".menu-toggle"), menu = $("#menu");
-  function setMenu(open) {
-    menu.classList.toggle("is-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    doc.classList.toggle("is-locked", open);
-    // keep links out of the tab order while closed
-    $$("a", menu).forEach(function (a) { a.tabIndex = open ? 0 : -1; });
-  }
-  setMenu(false);
-  toggle.addEventListener("click", function () { setMenu(!menu.classList.contains("is-open")); });
-  $$("a", menu).forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && menu.classList.contains("is-open")) { setMenu(false); toggle.focus(); }
-  });
-
-  /* ---------- Scroll spy (highlights current section in both navs) ---------- */
+  /* ---------- Pages: which one is on screen, entrances and exits ---------- */
+  var scenes = $$(".scene");
   var spyLinks = $$("[data-spy]");
-  var sections = ["home", "work", "contact"].map(function (id) { return document.getElementById(id); });
+  // the page list shows in full when the page changes, then after 2 s only the current number stays
+  var sideNav = $(".side-nav"), quietT = 0, lastId = "";
   function setActive(id) {
     spyLinks.forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("data-spy") === id); });
-  }
-  if ("IntersectionObserver" in window) {
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach(function (s) { if (s) spy.observe(s); });
+    if (!sideNav || id === lastId) return;
+    lastId = id;
+    sideNav.classList.remove("is-quiet");
+    clearTimeout(quietT);
+    quietT = setTimeout(function () { sideNav.classList.add("is-quiet"); }, 2000);
   }
   setActive("home");
 
-  /* ---------- Portfolio grid ---------- */
+  // a page "arrives" when enough of it is on screen; it resets once it is fully gone,
+  // so the entrance plays again every time you come back to it
+  function sceneIn(sc) {
+    if (sc.classList.contains("is-in")) return;
+    sc.classList.add("is-in");
+    sc.dispatchEvent(new CustomEvent("scene:in"));
+  }
+  if ("IntersectionObserver" in window) {
+    var arrive = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var sc = en.target;
+        if (en.isIntersecting) { if (doc.classList.contains("is-ready")) sceneIn(sc); else sc._pending = true; }
+      });
+    }, { rootMargin: "-38% 0px -38% 0px" });
+    scenes.forEach(function (sc) { arrive.observe(sc); });
+    var gone = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (!en.isIntersecting) { en.target.classList.remove("is-in"); en.target._pending = false; } });
+    });
+    scenes.forEach(function (sc) { gone.observe(sc); });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
+    }, { rootMargin: "-49% 0px -50% 0px" });
+    scenes.forEach(function (sc) { spy.observe(sc); });
+    // when the intro finishes, start whichever page is on screen
+    new MutationObserver(function (_, mo) {
+      if (!doc.classList.contains("is-ready")) return;
+      mo.disconnect();
+      scenes.forEach(function (sc) { if (sc._pending || sc.getBoundingClientRect().top < innerHeight * 0.6 && sc.getBoundingClientRect().bottom > innerHeight * 0.4) sceneIn(sc); });
+    }).observe(doc, { attributes: true, attributeFilter: ["class"] });
+  } else {
+    scenes.forEach(function (sc) { sc.classList.add("is-in"); });
+  }
+
+  /* ---------- Work: catalogue of spines on a sideways track ---------- */
   var projects = window.PROJECTS || [];
-  var grid = $("#grid");
+  var track = $("#track"), rail = $("#rail"), work = $("#work");
   var current = -1;          // index (in `projects`) of the project open in the pop-up
 
   function el(tag, cls, text) {
@@ -84,52 +101,105 @@
     if (text != null) n.textContent = text;
     return n;
   }
-
-  var ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  function inkFor(hex) {     // dark text on light brand colours, white on dark ones
+    var m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "#fff";
+    var n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111" : "#fff";
+  }
 
   var cards = [];
   projects.forEach(function (p, i) {
-    var card = el("button", "card reveal");
+    var card = el("button", "spine is-open");   // every project shows open as a square
     card.type = "button";
+    card.setAttribute("role", "listitem");
     card.setAttribute("data-index", i);
     card.setAttribute("aria-haspopup", "dialog");
     card.setAttribute("aria-label", "View " + p.title + (p.niche ? " (" + p.niche + ")" : ""));
+    card.style.setProperty("--c", p.color || "#222");
+    card.style.setProperty("--ink", inkFor(p.color));
+    card.style.setProperty("--sd", Math.min(i, 12) * 45 + "ms");
 
-    var media = el("span", "card__media");
-    media.style.setProperty("--c", p.color || "#222");
-    var phone = el("span", "phone");
-    var screen = el("span", "phone__screen");
+    card.appendChild(el("span", "spine__num", String(i + 1).padStart(2, "0")));
+    card.appendChild(el("span", "spine__title", p.title));
+
+    var media = el("span", "spine__media");
+    var phone = el("span", "phone"), screen = el("span", "phone__screen");
     var img = new Image();
-    img.src = p.thumb || p.images[0];
-    img.alt = "";
-    img.width = 560; img.height = 1760;
-    img.loading = "lazy"; img.decoding = "async";
-    screen.appendChild(img); phone.appendChild(screen);
-    var plus = el("span", "card__plus"); plus.innerHTML = ICON_PLUS;
-    media.appendChild(phone); media.appendChild(plus);
+    img.src = p.thumb || p.images[0]; img.alt = "";
+    img.width = 560; img.height = 1760; img.loading = "lazy"; img.decoding = "async";
+    screen.appendChild(img); phone.appendChild(screen); media.appendChild(phone);
+    card.appendChild(media);
 
-    var meta = el("span", "card__meta");
-    meta.appendChild(el("span", "card__title", p.title));
-    if (p.niche) meta.appendChild(el("span", "card__niche", p.niche));
+    var meta = el("span", "spine__meta");
+    var txt = el("span"); txt.appendChild(el("b", null, p.title)); if (p.niche) txt.appendChild(el("small", null, p.niche));
+    meta.appendChild(txt); meta.appendChild(el("em", null, "View"));
+    card.appendChild(meta);
 
-    card.appendChild(media); card.appendChild(meta);
-    card.style.setProperty("--sd", (i % 4) * 90 + "ms");
-    card.addEventListener("click", function () { openProject(i); });
-    grid.appendChild(card);
+    // mouse: hovering opens the spine, so a click always lands on an open one.
+    // touch: the first tap opens it, the second tap shows the designs.
+    card.addEventListener("pointerdown", function (e) { card._touch = e.pointerType !== "mouse"; });
+    card.addEventListener("click", function () {
+      if (card._touch && !card.classList.contains("is-open")) {
+        cards.forEach(function (c) { c.classList.toggle("is-open", c === card); });
+        card._touch = false;
+        // make sure the opened square fits on screen: nudge the page so the track slides it in
+        var r = card.getBoundingClientRect(), h = card.offsetHeight;
+        var over = r.left + h - (window.innerWidth - 16), under = 16 - r.left;
+        var span = work.offsetHeight - window.innerHeight, ratio = shift > 0 ? span / shift : 1;
+        if (over > 0) window.scrollBy({ top: over * ratio, behavior: reduceMotion ? "auto" : "smooth" });
+        else if (under > 0) window.scrollBy({ top: -under * ratio, behavior: reduceMotion ? "auto" : "smooth" });
+        return;
+      }
+      openProject(i);
+    });
+    track.appendChild(card);
     cards.push(card);
   });
 
-  /* ---------- Reveal on scroll ---------- */
-  var reveals = $$(".reveal");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
-    reveals.forEach(function (r) { io.observe(r); });
-  } else {
-    reveals.forEach(function (r) { r.classList.add("is-in"); });
+  // vertical scrolling moves the track sideways while the page is pinned
+  var shift = 0, workTop = 0, wcount = $("#work-count"), wbar = $("#work-bar");
+  function measureWork() {
+    if (!work || !track) return;
+    var vh = window.innerHeight;
+    var styles = getComputedStyle(track);
+    var h = parseFloat(styles.height) || 400;
+    // room for every spine plus one opened square, then a little air at the end
+    var full = track.scrollWidth;
+    shift = Math.max(0, full - rail.clientWidth - window.innerWidth * 0.32);
+    work.style.height = (vh + shift * 1.1) + "px";
+    workTop = work.getBoundingClientRect().top + window.pageYOffset;
+    workScroll();
+  }
+  function workScroll() {
+    if (!work) return;
+    var span = work.offsetHeight - window.innerHeight;
+    var p = span > 0 ? Math.max(0, Math.min(1, (window.pageYOffset - workTop) / span)) : 0;
+    track.style.transform = "translate3d(" + (-p * shift).toFixed(1) + "px,0,0)";
+    if (wbar) wbar.parentNode.style.setProperty("--wp", p.toFixed(4));
+    if (wcount) wcount.textContent = String(Math.min(cards.length, 1 + Math.round(p * (cards.length - 1)))).padStart(2, "0") + " / " + String(cards.length).padStart(2, "0");
+  }
+  // a sideways trackpad swipe over the catalogue scrolls it too
+  if (rail) rail.addEventListener("wheel", function (e) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) { e.preventDefault(); window.scrollBy(0, e.deltaX); }
+  }, { passive: false });
+  // keyboard: keep the focused spine on screen
+  track.addEventListener("focusin", function (e) {
+    var c = e.target.closest && e.target.closest(".spine"); if (!c) return;
+    var i = cards.indexOf(c), span = work.offsetHeight - window.innerHeight;
+    var target = workTop + span * (i / Math.max(1, cards.length - 1));
+    window.scrollTo({ top: target, behavior: reduceMotion ? "auto" : "smooth" });
+  });
+
+  /* ---------- Exits: each page drifts back and fades as the next one takes over ---------- */
+  function exits() {
+    var vh = window.innerHeight;
+    scenes.forEach(function (sc) {
+      var r = sc.getBoundingClientRect();
+      // how far the page's bottom edge has travelled up through the screen (0 = still full, 1 = gone)
+      var out = Math.max(0, Math.min(1, (vh - r.bottom) / (vh * 0.85)));
+      if (sc.id === "contact") out = 0;
+      sc.style.setProperty("--out", reduceMotion ? 0 : out.toFixed(3));
+    });
   }
 
   /* ---------- Pop-up viewer ---------- */
@@ -176,7 +246,7 @@
   function openProject(i) {
     render(i);
     if (!dlg.open) {
-      var tile = cards[i] && cards[i].querySelector(".card__media");
+      var tile = cards[i] && (cards[i].querySelector(".phone") || cards[i]);
       var from = tile ? tile.getBoundingClientRect() : null;
       if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
       doc.classList.add("is-locked");
@@ -229,72 +299,39 @@
   });
 
   /* ---------- Extra motion ---------- */
-  // 1) scroll progress line
+  // scroll progress line, the pinned catalogue and page exits all update in one frame
   var bar = $("#progress"), ticking = false;
   function onScroll() {
     ticking = false;
     var max = doc.scrollHeight - window.innerHeight;
     if (bar) bar.style.setProperty("--p", max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : 0);
+    workScroll(); exits();
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  window.addEventListener("resize", onScroll);
-  onScroll();
+  var rT; window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(function () { measureWork(); onScroll(); }, 120); });
+  measureWork(); onScroll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureWork(); onScroll(); });
+  window.addEventListener("load", function () { measureWork(); onScroll(); });
 
-  // 2) stat counters count up (after the splash has finished) every time the strip scrolls into view
+  // the numbers count up every time the Experience page arrives
   var stats = $$("#stats strong");
-  if (stats.length && !reduceMotion && "IntersectionObserver" in window) {
+  var expScene = $("#experience");
+  if (stats.length && expScene && !reduceMotion) {
     var targets = stats.map(function (s) { var m = s.textContent.match(/(\d+)(.*)/); return m ? { n: +m[1], suf: m[2], el: s } : null; });
     var run = 0;
     function setAll(f) { targets.forEach(function (t) { if (t) t.el.textContent = Math.round(t.n * f) + t.suf; }); }
-    function count() {
-      var id = ++run;
-      if (!doc.classList.contains("is-ready")) { setTimeout(function () { if (id === run) count(); }, 200); return; }
-      var t0 = performance.now() + 350, D = 1800;
-      (function step(now) {
+    setAll(0);
+    expScene.addEventListener("scene:in", function () {
+      var id = ++run, t0 = performance.now() + 250, D = 1700;
+      (function stepN(now) {
         if (id !== run) return;
         var p = Math.max(0, Math.min(1, (now - t0) / D));
         setAll(1 - Math.pow(1 - p, 3));
-        if (p < 1) requestAnimationFrame(step);
+        if (p < 1) requestAnimationFrame(stepN);
       })(performance.now());
-    }
-    setAll(0);
-    new IntersectionObserver(function (en) {
-      if (en[0].isIntersecting) count(); else { run++; setAll(0); }
-    }, { threshold: 0.5 }).observe($("#stats"));
-  }
-
-  // 4) headings wipe in line by line
-  $$("h2").forEach(function (h) {
-    var parts = h.innerHTML.split(/<br\s*\/?>/i);
-    h.innerHTML = parts.map(function (t) { return '<span class="line"><span>' + t + "</span></span>"; }).join("");
-    h.classList.add("wipe");
-    if ("IntersectionObserver" in window) {
-      var wo = new IntersectionObserver(function (en) {
-        if (en[0].isIntersecting) { h.classList.add("is-in"); wo.disconnect(); }
-      }, { threshold: 0.3 });
-      wo.observe(h);
-    } else h.classList.add("is-in");
-  });
-
-  // 5) cursor "View" label over thumbnails (mouse devices only)
-  if (finePointer && !reduceMotion) {
-    var cur = el("div", "cursor", "View"); document.body.appendChild(cur);
-    var cx = 0, cy = 0, tx = 0, ty = 0, raf = 0;
-    function glide() {
-      cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2;
-      cur.style.left = cx + "px"; cur.style.top = cy + "px";
-      raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5) ? requestAnimationFrame(glide) : 0;
-    }
-    function kick() { if (!raf) raf = requestAnimationFrame(glide); }
-    grid.addEventListener("pointermove", function (e) {
-      tx = e.clientX + 36; ty = e.clientY + 24;
-      var on = !!(e.target.closest && e.target.closest(".card__media"));
-      if (!cur.classList.contains("is-on") && on) { cx = tx; cy = ty; }
-      cur.classList.toggle("is-on", on); kick();
     });
-    grid.addEventListener("pointerleave", function () { cur.classList.remove("is-on"); });
-    window.addEventListener("scroll", function () { cur.classList.remove("is-on"); }, { passive: true });
-
+    new MutationObserver(function () { if (!expScene.classList.contains("is-in")) { run++; setAll(0); } })
+      .observe(expScene, { attributes: true, attributeFilter: ["class"] });
   }
 
   // click the email row: copies the address AND opens a new email

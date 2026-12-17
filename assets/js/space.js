@@ -35,18 +35,33 @@
       c.style.width = W + "px"; c.style.height = H + "px";
       build(); draw();
     }
+    // scrolling fast stretches the stars into streaks, like a jump between pages
+    var lastY = window.pageYOffset, vel = 0, anim = 0;
     function draw() {
       queued = false;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       var sy = reduce ? 0 : window.pageYOffset;
+      var dy = sy - lastY; lastY = sy;
+      vel += (Math.max(-90, Math.min(90, dy)) - vel) * 0.35;
+      var warp = reduce ? 0 : vel;
+      ctx.lineCap = "round";
       for (var i = 0; i < list.length; i++) {
         var s = list[i];
-        var y = ((s.y * H - sy * 0.05 * s.d) % H + H) % H;   // far stars barely move, nearer ones drift a little
-        ctx.globalAlpha = s.a;
-        ctx.fillStyle = "rgb(" + s.c + ")";
-        ctx.beginPath(); ctx.arc(s.x * W, y, s.s, 0, 6.2832); ctx.fill();
+        var y = ((s.y * H - sy * (0.04 + 0.16 * s.d)) % H + H) % H;   // far stars barely move, nearer ones drift more as the pages change
+        var x = (((s.x * W + sy * 0.025 * s.d) % W) + W) % W;
+        var len = warp * (0.4 + s.d * 2.2);
+        ctx.globalAlpha = Math.min(1, s.a * (1 + Math.abs(warp) * 0.02));
+        if (Math.abs(len) > 1.2) {
+          ctx.strokeStyle = "rgb(" + s.c + ")"; ctx.lineWidth = s.s * 1.6;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + len); ctx.stroke();
+        } else {
+          ctx.fillStyle = "rgb(" + s.c + ")";
+          ctx.beginPath(); ctx.arc(x, y, s.s, 0, 6.2832); ctx.fill();
+        }
       }
+      // keep drawing while the streaks settle back into points
+      if (Math.abs(vel) > 0.3) { if (!anim) anim = requestAnimationFrame(function () { anim = 0; draw(); }); }
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
     resize();
