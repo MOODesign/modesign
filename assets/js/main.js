@@ -307,6 +307,64 @@
     else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
   });
 
+
+  /* ---------- Mission-control text: letters flicker through random characters before settling ---------- */
+  var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>";
+  function scramble(el, dur) {
+    if (!el || reduceMotion) return;
+    var final = el._final || (el._final = el.textContent);
+    var n = final.length, t0 = performance.now(), D = dur || 700, id = (el._sid || 0) + 1;
+    el._sid = id;
+    (function frame(now) {
+      if (el._sid !== id) return;
+      var p = Math.min(1, (now - t0) / D), shown = Math.floor(p * n), out = "";
+      for (var i = 0; i < n; i++) {
+        var ch = final[i];
+        out += (i < shown || ch === " ") ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      el.textContent = out;
+      if (p < 1) requestAnimationFrame(frame); else el.textContent = final;
+    })(t0);
+  }
+  // the Work heading and hint, and the stat labels, decode each time their page arrives
+  var workH = $("#work-title"), statLabels = $$("#stats span");
+  if (work) work.addEventListener("scene:in", function () { scramble(workH, 650); });
+  var expEl = $("#experience");
+  if (expEl) expEl.addEventListener("scene:in", function () {
+    statLabels.forEach(function (l, i) { setTimeout(function () { scramble(l, 800); }, 250 + i * 120); });
+  });
+  // the page numbers on the left decode when the page changes
+  var lastSpy = "";
+  new MutationObserver(function () {
+    var a = $(".side-nav a.is-active"); if (!a || a === lastSpy) return; lastSpy = a;
+    var lab = a.querySelector("span"); scramble(lab, 500);
+  }).observe($(".side-nav") || document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+
+  /* ---------- Contact heading lights up word by word as it scrolls in ---------- */
+  var bigH = $("h2.big"), words = [];
+  if (bigH) {
+    $$(".line > span", bigH).forEach(function (sp) {
+      var parts = sp.textContent.split(" ");
+      sp.textContent = "";
+      parts.forEach(function (w, i) {
+        var s = el("span", "w", w); sp.appendChild(s); words.push(s);
+        if (i < parts.length - 1) sp.appendChild(document.createTextNode(" "));
+      });
+    });
+  }
+  function litWords() {
+    if (!words.length) return;
+    var vh = window.innerHeight, r = bigH.getBoundingClientRect();
+    // 0 when the heading's top enters at the bottom of the screen, 1 when it reaches 35% from the top
+    var p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.65)));
+    var n = words.length;
+    words.forEach(function (w, i) {
+      var v = reduceMotion ? 1 : Math.max(0, Math.min(1, p * (n + 1.5) - i));
+      v = Math.round(v * 100) / 100;
+      if (w._v !== v) { w._v = v; w.style.setProperty("--lit", v); }
+    });
+  }
+
   /* ---------- Extra motion ---------- */
   // scroll progress line, the pinned catalogue and page exits all update in one frame
   var bar = $("#progress"), ticking = false;
@@ -314,7 +372,7 @@
     ticking = false;
     var max = doc.scrollHeight - window.innerHeight;
     if (bar) bar.style.setProperty("--p", max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : 0);
-    workScroll(); exits();
+    workScroll(); exits(); litWords();
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   var rT, lastW = window.innerWidth, touch = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);

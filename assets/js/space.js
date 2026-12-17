@@ -37,6 +37,11 @@
     }
     // scrolling fast stretches the stars into streaks, like a jump between pages
     var lastY = window.pageYOffset, vel = 0, anim = 0;
+    // three depth layers drift with the cursor: far stars barely, near ones the most
+    var LAYER = [4, 11, 24], px = 0, py = 0, tx = 0, ty = 0;
+    if (fine && !reduce) addEventListener("pointermove", function (e) {
+      tx = (e.clientX / W - 0.5) * -2; ty = (e.clientY / H - 0.5) * -2; queue();
+    }, { passive: true });
     function draw() {
       queued = false;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -45,11 +50,13 @@
       var dy = sy - lastY; lastY = sy;
       vel += (Math.max(-90, Math.min(90, dy)) - vel) * 0.35;
       var warp = reduce ? 0 : vel;
+      px += (tx - px) * 0.08; py += (ty - py) * 0.08;
       ctx.lineCap = "round";
       for (var i = 0; i < list.length; i++) {
         var s = list[i];
-        var y = ((s.y * H - sy * (0.04 + 0.16 * s.d)) % H + H) % H;   // far stars barely move, nearer ones drift more as the pages change
-        var x = (((s.x * W + sy * 0.025 * s.d) % W) + W) % W;
+        var L = LAYER[s.d < 0.55 ? 0 : s.d < 0.85 ? 1 : 2];
+        var y = ((s.y * H - sy * (0.04 + 0.16 * s.d) + py * L) % H + H) % H;   // far stars barely move, nearer ones drift more as the pages change
+        var x = (((s.x * W + sy * 0.025 * s.d + px * L) % W) + W) % W;
         var len = warp * (0.4 + s.d * 2.2);
         ctx.globalAlpha = Math.min(1, s.a * (1 + Math.abs(warp) * 0.02));
         if (Math.abs(len) > 1.2) {
@@ -61,7 +68,7 @@
         }
       }
       // keep drawing while the streaks settle back into points
-      if (Math.abs(vel) > 0.3) { if (!anim) anim = requestAnimationFrame(function () { anim = 0; draw(); }); }
+      if (Math.abs(vel) > 0.3 || Math.abs(tx - px) + Math.abs(ty - py) > 0.002) { if (!anim) anim = requestAnimationFrame(function () { anim = 0; draw(); }); }
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
     resize();
@@ -124,7 +131,7 @@
     function go() {
       if (started) return; started = true;
       var run = function () {
-        import("./scene3d.js?v=20261217c").then(function (m) { m.start(); })
+        import("./scene3d.js?v=20261217d").then(function (m) { m.start(); })
           .catch(function (err) { console.warn("3D scene unavailable, keeping the static image.", err); });
       };
       if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 800);
