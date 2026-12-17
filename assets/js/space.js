@@ -126,13 +126,16 @@
   /* ---------- 3D scene (astronaut + planet), loaded after the intro ---------- */
   (function load3d() {
     var net = navigator.connection || {};
-    if (net.saveData || /(^|-)2g$/.test(net.effectiveType || "")) return;   // keep the light version on slow / data-saver connections
+    // the static astronaut photo only shows if the 3D one can't: slow connection, no WebGL, load error or a long wait
+    function fallback() { if (!doc.classList.contains("has-astro")) doc.classList.add("no-3d"); }
+    setTimeout(fallback, 12000);
+    if (net.saveData || /(^|-)2g$/.test(net.effectiveType || "")) { fallback(); return; }   // keep the light version on slow / data-saver connections
     var started = false;
     function go() {
       if (started) return; started = true;
       var run = function () {
-        import("./scene3d.js?v=20261217d").then(function (m) { m.start(); })
-          .catch(function (err) { console.warn("3D scene unavailable, keeping the static image.", err); });
+        import("./scene3d.js?v=20261217e").then(function (m) { if (m.start() === false) fallback(); })
+          .catch(function (err) { fallback(); console.warn("3D scene unavailable, keeping the static image.", err); });
       };
       if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 800);
     }

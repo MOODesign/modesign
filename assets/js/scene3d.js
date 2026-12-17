@@ -241,7 +241,7 @@ export async function startAstronaut(canvas) {
       else head.quaternion.copy(headRest).multiply(hq.setFromEuler(hd));
     }
     renderer.render(scene, camera);
-  }, () => !document.hidden, 120);   // no frame cap: a 45 fps cap judders on 60/120 Hz phone screens
+  }, () => !document.hidden, coarse ? 60 : 120);   // phones: 60 fps divides 120 Hz screens evenly, leaving the GPU room for scrolling
 
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); doc.classList.remove('has-astro'); });
   doc.classList.add('has-astro');
@@ -360,9 +360,9 @@ export function startEarth(wrap, canvas) {
 /* ---------- entry point ---------- */
 export function start() {
   const probe = document.createElement('canvas');
-  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return false;
   const astro = document.getElementById('astro');
   const earth = document.getElementById('earth'), ec = document.getElementById('earth-canvas');
   if (earth && ec) { try { startEarth(earth, ec); } catch (err) { console.warn('earth', err); } }
-  if (astro && !reduce) startAstronaut(astro).catch(err => console.warn('astronaut', err));
+  if (astro && !reduce) startAstronaut(astro).catch(err => { document.documentElement.classList.add('no-3d'); console.warn('astronaut', err); });
 }
