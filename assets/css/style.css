@@ -118,11 +118,10 @@ body::after{content:"";position:fixed;inset:0;border:var(--frame) solid var(--bl
 }
 @media (min-width:820px){.btn{min-width:290px;justify-content:space-between;padding:20px 56px 20px 34px;min-height:64px}}
 .btn__bg{position:absolute;inset:0 22px 0 0;background:var(--blue);z-index:-1;transition:right .3s var(--ease)}
-.btn:hover .btn__bg,.btn:focus-visible .btn__bg{right:0}
+.btn:focus-visible .btn__bg{right:0}
+@media (hover:hover) and (pointer:fine){.btn:hover .btn__bg{right:0}.btn:hover svg{transform:translateX(4px)}.link:hover{border-color:var(--blue)}}
 .btn svg{width:18px;height:18px;transition:transform .25s var(--ease)}
-.btn:hover svg{transform:translateX(4px)}
 .link{font-weight:700;font-size:.95em;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:12px 0;border-bottom:2px solid var(--line);transition:border-color .2s}
-.link:hover{border-color:var(--blue)}
 
 
 /* ==========================================================================
@@ -134,7 +133,7 @@ body::after{content:"";position:fixed;inset:0;border:var(--frame) solid var(--bl
 
 .scene{position:relative;min-height:100vh;min-height:100svh}
 .scene__inner{position:relative;z-index:2;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
-  opacity:calc(1 - var(--out,0) * 1.15);transform:translate3d(0,calc(var(--out,0) * -9vh),0) scale(calc(1 - var(--out,0) * .07));transform-origin:50% 0;will-change:transform,opacity}
+  transform-origin:50% 0}
 
 /* The astronaut canvas floats above the page text (so he can overlap the heading) but below anything you click */
 .astro{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
@@ -179,8 +178,7 @@ h1{font-weight:900;line-height:.95;letter-spacing:-.035em;font-size:clamp(2.75re
 
 /* ---------- 03 Work: a sideways catalogue pinned to the screen ---------- */
 .work{min-height:0}                         /* JS sets the height so vertical scroll can drive the sideways track */
-.work__pin{position:sticky;z-index:4;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
-  opacity:calc(1 - var(--out,0) * 1.15);transform:translate3d(0,calc(var(--out,0) * -9vh),0) scale(calc(1 - var(--out,0) * .07));transform-origin:50% 0}
+.work__pin{position:sticky;z-index:4;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;transform-origin:50% 0}
 .no-js .work__pin,.work.is-static .work__pin{position:relative;height:auto}
 .work__head{position:relative;z-index:2;padding-bottom:clamp(14px,2.6vh,30px)}
 .work h2{margin-top:0 !important;font-weight:900;line-height:.95;letter-spacing:-.035em;font-size:clamp(2.6rem,7vw,7rem);margin-top:clamp(10px,1.6vh,18px);max-width:7em}
@@ -245,10 +243,14 @@ h2.big{font-weight:900;line-height:.93;letter-spacing:-.04em;font-size:clamp(2.2
 @media (min-width:360px){.crow__value{white-space:nowrap}}
 
 .crow svg{flex:none;width:20px;height:20px;transition:transform .3s var(--ease)}
-.crow:hover,.crow:focus-visible{padding-left:clamp(14px,2.4vw,30px);padding-right:clamp(14px,2.4vw,30px)}
-.crow:hover::before,.crow:focus-visible::before{transform:scaleX(1)}
-.crow:hover .crow__label,.crow:focus-visible .crow__label{color:#fff}
-.crow:hover svg,.crow:focus-visible svg{transform:translateX(6px)}
+.crow:active,.crow:focus-visible{padding-left:clamp(14px,2.4vw,30px);padding-right:clamp(14px,2.4vw,30px)}
+.crow:active::before,.crow:focus-visible::before{transform:scaleX(1)}
+.crow:active .crow__label,.crow:focus-visible .crow__label{color:#fff}
+.crow:active svg,.crow:focus-visible svg{transform:translateX(6px)}
+@media (hover:hover) and (pointer:fine){.crow:hover{padding-left:clamp(14px,2.4vw,30px);padding-right:clamp(14px,2.4vw,30px)}
+.crow:hover::before::before{transform:scaleX(1)}
+.crow:hover .crow__label .crow__label{color:#fff}
+.crow:hover svg svg{transform:translateX(6px)}}
 .crow__label.is-copied{color:#fff}
 @media (max-width:359px){.crow__value{font-size:.78rem}}
 
@@ -360,4 +362,8 @@ html.splash-lock{overflow:hidden}
 @media (max-width:819px),(max-aspect-ratio:1/1){
   .contact .scene__inner{justify-content:flex-start;padding-top:calc(var(--header-h) + var(--frame) + 5vh)}
   .contact__list{background:rgba(12,12,12,.78)}
+}
+@media (max-width:819px),(max-aspect-ratio:1/1){
+  .work__foot{order:1;padding-bottom:12px}
+  .rail{order:2;padding-bottom:calc(var(--frame) + 14px)}
 }

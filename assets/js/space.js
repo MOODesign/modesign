@@ -29,7 +29,7 @@
       }
     }
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
       W = innerWidth; H = innerHeight;
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
       c.style.width = W + "px"; c.style.height = H + "px";
@@ -65,7 +65,8 @@
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
     resize();
-    addEventListener("resize", resize);
+    var lastW = innerWidth, touch = matchMedia("(pointer: coarse)").matches;
+    addEventListener("resize", function () { if (touch && innerWidth === lastW) return; lastW = innerWidth; resize(); });
     if (!reduce) addEventListener("scroll", queue, { passive: true });
   })();
 
@@ -123,7 +124,7 @@
     function go() {
       if (started) return; started = true;
       var run = function () {
-        import("./scene3d.js?v=20261217b").then(function (m) { m.start(); })
+        import("./scene3d.js?v=20261217c").then(function (m) { m.start(); })
           .catch(function (err) { console.warn("3D scene unavailable, keeping the static image.", err); });
       };
       if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 800);

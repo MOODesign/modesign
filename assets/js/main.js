@@ -157,10 +157,13 @@
   });
 
   // vertical scrolling moves the track sideways while the page is pinned
+  // a steady screen height on phones (ignores the address bar sliding in and out)
+  var vhCache = 0, vhW = 0;
+  function stableVh() { if (!vhCache || vhW !== window.innerWidth) { vhCache = window.innerHeight; vhW = window.innerWidth; } return vhCache; }
   var shift = 0, workTop = 0, wcount = $("#work-count"), wbar = $("#work-bar");
   function measureWork() {
     if (!work || !track) return;
-    var vh = window.innerHeight;
+    var vh = stableVh();
     var styles = getComputedStyle(track);
     var h = parseFloat(styles.height) || 400;
     // room for every spine plus one opened square, then a little air at the end
@@ -197,8 +200,14 @@
       var r = sc.getBoundingClientRect();
       // how far the page's bottom edge has travelled up through the screen (0 = still full, 1 = gone)
       var out = Math.max(0, Math.min(1, (vh - r.bottom) / (vh * 0.85)));
-      if (sc.id === "contact") out = 0;
-      sc.style.setProperty("--out", reduceMotion ? 0 : out.toFixed(3));
+      if (sc.id === "contact" || reduceMotion) out = 0;
+      out = Math.round(out * 500) / 500;
+      if (sc._out === out) return;                     // nothing changed: skip the style write
+      sc._out = out;
+      var inner = sc._inner || (sc._inner = sc.querySelector(".scene__inner, .work__pin"));
+      if (!inner) return;
+      inner.style.opacity = out ? Math.max(0, 1 - out * 1.15).toFixed(3) : "";
+      inner.style.transform = out ? "translate3d(0," + (-out * 9).toFixed(2) + "vh,0) scale(" + (1 - out * 0.07).toFixed(4) + ")" : "";
     });
   }
 
@@ -308,7 +317,12 @@
     workScroll(); exits();
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  var rT; window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(function () { measureWork(); onScroll(); }, 120); });
+  var rT, lastW = window.innerWidth, touch = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
+  window.addEventListener("resize", function () {
+    if (touch && window.innerWidth === lastW) return;   // only the address bar moved
+    lastW = window.innerWidth;
+    clearTimeout(rT); rT = setTimeout(function () { measureWork(); onScroll(); }, 120);
+  });
   measureWork(); onScroll();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureWork(); onScroll(); });
   window.addEventListener("load", function () { measureWork(); onScroll(); });

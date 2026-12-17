@@ -36,7 +36,7 @@ function loop(render, isActive, fps = 60) {
    ASTRONAUT
    ====================================================================== */
 export async function startAstronaut(canvas) {
-  const renderer = makeRenderer(canvas, coarse ? 1.5 : 1.75);
+  const renderer = makeRenderer(canvas, coarse ? 1.25 : 1.75);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
 
@@ -138,7 +138,7 @@ export async function startAstronaut(canvas) {
   const TALL = {
     home:    { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
     exp:     { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
-    work:    { x: 0.12, y: -0.36, s: 0.9, r: [6, -8, 2],   look: 1, head: [0, 0] },
+    work:    { x: 0.2, y: -0.53, s: 0.98, r: [6, -8, 2],   look: 1, head: [0, 0] },
     contact: { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
   };
   const qOf = r => new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0] * D2R, r[1] * D2R, r[2] * D2R, 'XYZ'));
@@ -184,8 +184,11 @@ export async function startAstronaut(canvas) {
   const DIST = 16;
   camera.fov = 24; camera.position.set(0, 0, DIST); camera.lookAt(0, 0, 0);
   let viewH = 1, viewW = 1;
+  let lastW = 0, lastH = 0;
   function fit() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    if (w === lastW && h === lastH) { measure(); return; }   // same size: don't reset the drawing buffer
+    lastW = w; lastH = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     viewH = 2 * DIST * Math.tan(camera.fov * D2R / 2); viewW = viewH * camera.aspect;
@@ -194,7 +197,7 @@ export async function startAstronaut(canvas) {
   fit();
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
   addEventListener('load', measure);
-  new ResizeObserver(() => measure()).observe(document.body);
+  let mt = 0; new ResizeObserver(() => { clearTimeout(mt); mt = setTimeout(measure, 100); }).observe(document.body);
 
   // pointer: desktop follows the cursor, phones follow a finger and otherwise drift on their own
   const tgt = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
@@ -238,7 +241,7 @@ export async function startAstronaut(canvas) {
       else head.quaternion.copy(headRest).multiply(hq.setFromEuler(hd));
     }
     renderer.render(scene, camera);
-  }, () => !document.hidden, coarse ? 45 : 60);
+  }, () => !document.hidden, 120);   // no frame cap: a 45 fps cap judders on 60/120 Hz phone screens
 
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); doc.classList.remove('has-astro'); });
   doc.classList.add('has-astro');
@@ -302,7 +305,7 @@ void main(){
 }`;
 
 export function startEarth(wrap, canvas) {
-  const renderer = makeRenderer(canvas, coarse ? 1.5 : 1.75);
+  const renderer = makeRenderer(canvas, coarse ? 1.25 : 1.75);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   const sun = new THREE.Vector3(-0.62, 0.34, 0.70).normalize();
