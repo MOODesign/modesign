@@ -412,3 +412,11 @@ body{background:transparent}
   .work.is-swipe .spine:last-child{scroll-snap-align:end}
   .work.is-swipe .work__head{padding-bottom:14px}
 }
+/* Phones: heading and counter at the top, projects at the bottom, the astronaut rising between them */
+@media (max-width:759px),(max-aspect-ratio:1/1){
+  .work.is-swipe .work__pin{justify-content:flex-start}
+  .work.is-swipe .work__head{padding-top:calc(var(--frame) + 22px);padding-bottom:8px}
+  .work.is-swipe .work h2,.work.is-swipe h2{font-size:clamp(2.2rem,11vw,3rem)}
+  .work.is-swipe .work__foot{order:0;padding-bottom:0}
+  .work.is-swipe .rail{order:1;margin-top:auto}
+}

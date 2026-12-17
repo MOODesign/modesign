@@ -134,7 +134,7 @@
     function go() {
       if (started) return; started = true;
       var run = function () {
-        import("./scene3d.js?v=20261217f").then(function (m) { if (m.start() === false) fallback(); })
+        import("./scene3d.js?v=20261217g").then(function (m) { if (m.start() === false) fallback(); })
           .catch(function (err) { fallback(); console.warn("3D scene unavailable, keeping the static image.", err); });
       };
       if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 800);
