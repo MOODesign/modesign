@@ -161,8 +161,25 @@
   var vhCache = 0, vhW = 0;
   function stableVh() { if (!vhCache || vhW !== window.innerWidth) { vhCache = window.innerHeight; vhW = window.innerWidth; } return vhCache; }
   var shift = 0, workTop = 0, wcount = $("#work-count"), wbar = $("#work-bar");
+  // phones and portrait screens: the catalogue is a normal row you swipe sideways
+  var swipeMQ = window.matchMedia("(max-width:759px),(max-aspect-ratio:1/1)");
+  function isSwipe() { return swipeMQ.matches; }
+  function swipeProgress() {
+    var max = rail.scrollWidth - rail.clientWidth;
+    var p = max > 0 ? Math.max(0, Math.min(1, rail.scrollLeft / max)) : 0;
+    if (wbar) wbar.parentNode.style.setProperty("--wp", p.toFixed(4));
+    if (wcount) wcount.textContent = String(Math.min(cards.length, 1 + Math.round(p * (cards.length - 1)))).padStart(2, "0") + " / " + String(cards.length).padStart(2, "0");
+  }
+  if (rail) rail.addEventListener("scroll", function () { if (isSwipe()) swipeProgress(); }, { passive: true });
   function measureWork() {
     if (!work || !track) return;
+    work.classList.toggle("is-swipe", isSwipe());
+    if (isSwipe()) {
+      shift = 0; work.style.height = ""; track.style.transform = "";
+      workTop = work.getBoundingClientRect().top + window.pageYOffset;
+      swipeProgress();
+      return;
+    }
     var vh = stableVh();
     var styles = getComputedStyle(track);
     var h = parseFloat(styles.height) || 400;
@@ -174,7 +191,7 @@
     workScroll();
   }
   function workScroll() {
-    if (!work) return;
+    if (!work || isSwipe()) return;
     var span = work.offsetHeight - window.innerHeight;
     var p = span > 0 ? Math.max(0, Math.min(1, (window.pageYOffset - workTop) / span)) : 0;
     track.style.transform = "translate3d(" + (-p * shift).toFixed(1) + "px,0,0)";
@@ -188,6 +205,7 @@
   // keyboard: keep the focused spine on screen
   track.addEventListener("focusin", function (e) {
     var c = e.target.closest && e.target.closest(".spine"); if (!c) return;
+    if (isSwipe()) { c.scrollIntoView({ inline: "center", block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); return; }
     var i = cards.indexOf(c), span = work.offsetHeight - window.innerHeight;
     var target = workTop + span * (i / Math.max(1, cards.length - 1));
     window.scrollTo({ top: target, behavior: reduceMotion ? "auto" : "smooth" });

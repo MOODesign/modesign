@@ -138,7 +138,7 @@ export async function startAstronaut(canvas) {
   const TALL = {
     home:    { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
     exp:     { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
-    work:    { x: 0.2, y: -0.53, s: 0.98, r: [6, -8, 2],   look: 1, head: [0, 0] },
+    work:    { x: 0.04, y: 0.26, s: 0.4, r: [6, -10, 4],  look: 1, head: [0, 0] },   // floats whole, above the heading
     contact: { x: 0.12, y: -0.5, s: 0.98, r: [6, -12, 2],  look: 1, head: [0, 0] },
   };
   const qOf = r => new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0] * D2R, r[1] * D2R, r[2] * D2R, 'XYZ'));

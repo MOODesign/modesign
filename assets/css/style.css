@@ -398,3 +398,17 @@ body{background:transparent}
   .scene__inner,.work__pin{will-change:auto}
 }
 .js.has-astro .home__photo{opacity:0}
+
+/* Phones and portrait screens: bigger projects in a row you swipe sideways (snaps to each one) */
+@media (max-width:759px),(max-aspect-ratio:1/1){
+  .work.is-swipe{height:auto}
+  .work.is-swipe .work__pin{position:relative;height:100vh;height:100svh}
+  .work.is-swipe .rail{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;
+    -webkit-mask-image:none;mask-image:none}
+  .work.is-swipe .rail::-webkit-scrollbar{display:none}
+  .work.is-swipe .track{--h:min(80vw,52svh);gap:14px;padding-left:var(--gutter);padding-right:var(--gutter);transform:none !important;will-change:auto}
+  .work.is-swipe .spine{scroll-snap-align:center}
+  .work.is-swipe .spine:first-child{scroll-snap-align:start}
+  .work.is-swipe .spine:last-child{scroll-snap-align:end}
+  .work.is-swipe .work__head{padding-bottom:14px}
+}
