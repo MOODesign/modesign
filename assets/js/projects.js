@@ -13,6 +13,9 @@
      color       background colour of the phone tile (brand colour)
      link        (optional) { text: "Button label", href: "https://..." }
 
+   After adding, removing or renaming a project, make the same change in index.html:
+   the plain list inside id="track" and the structured data in the page head.
+
    Images live in assets/img/work/. Use .webp or .jpg, around 1200-1600px
    wide for wide designs, and 600-1200px wide for emails.
    ========================================================================== */
