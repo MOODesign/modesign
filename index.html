@@ -14,9 +14,44 @@
   <link rel="preload" href="assets/fonts/Montserrat-Black.woff" as="font" type="font/woff" crossorigin>
   <!-- Flags JS early (so the splash shows with no flash) and sets a failsafe in case the script never loads -->
   <script>(function(){var h=document.documentElement;h.className+=' js';window.__fs=setTimeout(function(){h.classList.add('is-ready','splash-done')},7000)})();</script>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261217g">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261227a">
   <!-- lets the 3D scene import Three.js from the local copy in assets/vendor (no external requests) -->
   <script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.js","three/addons/":"./assets/vendor/three/examples/jsm/"}}</script>
+  <!-- Structured data: who Mo is and the projects shown, for search engines and AI agents -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {"@type":"WebSite","@id":"https://moodesign.github.io/modesign/#website","url":"https://moodesign.github.io/modesign/","name":"MO | Graphic Designer","inLanguage":"en","publisher":{"@id":"https://moodesign.github.io/modesign/#mo"}},
+      {"@type":"Person","@id":"https://moodesign.github.io/modesign/#mo","name":"Mohamed El-Batch","alternateName":"Mo","jobTitle":"Graphic Designer","description":"Graphic designer specialising in email design, with 6+ years of experience, 100+ brands served and 6000+ emails created.","url":"https://moodesign.github.io/modesign/","email":"mailto:mohamed.elbatch@gmail.com","knowsAbout":["Email design","Graphic design"],"brand":{"@type":"Brand","name":"Mo Design"},"sameAs":["https://www.linkedin.com/in/moodesigncorp/","https://www.upwork.com/fl/moodesign"]},
+      {
+        "@type": "ItemList", "@id": "https://moodesign.github.io/modesign/#projects", "name": "Selected email design work", "numberOfItems": 20,
+        "itemListElement": [
+          {"@type":"ListItem","position":1,"item":{"@type":"CreativeWork","name":"You + Yours email design","about":"Kids' supplements","image":"https://moodesign.github.io/modesign/assets/img/work/you-and-yours/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":2,"item":{"@type":"CreativeWork","name":"Kerwell email design","about":"Wellness","image":"https://moodesign.github.io/modesign/assets/img/work/kerwell/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":3,"item":{"@type":"CreativeWork","name":"FOTP email design","about":"Dog supplements","image":"https://moodesign.github.io/modesign/assets/img/work/fotp/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":4,"item":{"@type":"CreativeWork","name":"Vagi Vital email design","about":"Intimate care","image":"https://moodesign.github.io/modesign/assets/img/work/vagi-vital/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":5,"item":{"@type":"CreativeWork","name":"The Scented Market email design","about":"Candles","image":"https://moodesign.github.io/modesign/assets/img/work/the-scented-market/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":6,"item":{"@type":"CreativeWork","name":"PERGOLUX email design","about":"Outdoor living","image":"https://moodesign.github.io/modesign/assets/img/work/pergolux/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":7,"item":{"@type":"CreativeWork","name":"Alloura email design","about":"Fragrance","image":"https://moodesign.github.io/modesign/assets/img/work/alloura/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":8,"item":{"@type":"CreativeWork","name":"Crimpit email design","about":"Kitchen gear","image":"https://moodesign.github.io/modesign/assets/img/work/crimpit/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":9,"item":{"@type":"CreativeWork","name":"Drivse email design","about":"Home","image":"https://moodesign.github.io/modesign/assets/img/work/drivse/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":10,"item":{"@type":"CreativeWork","name":"Far & Away email design","about":"Tableware","image":"https://moodesign.github.io/modesign/assets/img/work/far-and-away/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":11,"item":{"@type":"CreativeWork","name":"Felt Right email design","about":"Home décor","image":"https://moodesign.github.io/modesign/assets/img/work/felt-right/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":12,"item":{"@type":"CreativeWork","name":"HanksBelts email design","about":"Leather goods","image":"https://moodesign.github.io/modesign/assets/img/work/hanksbelts/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":13,"item":{"@type":"CreativeWork","name":"Inchinerator email design","about":"Fitness","image":"https://moodesign.github.io/modesign/assets/img/work/inchinerator/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":14,"item":{"@type":"CreativeWork","name":"Mythos Men email design","about":"Men's skincare","image":"https://moodesign.github.io/modesign/assets/img/work/mythos-men/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":15,"item":{"@type":"CreativeWork","name":"RAVINE email design","about":"Outdoor & hunting","image":"https://moodesign.github.io/modesign/assets/img/work/ravine/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":16,"item":{"@type":"CreativeWork","name":"Rivanta email design","about":"Portable power","image":"https://moodesign.github.io/modesign/assets/img/work/rivanta/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":17,"item":{"@type":"CreativeWork","name":"Sipology email design","about":"Tea & wellness","image":"https://moodesign.github.io/modesign/assets/img/work/sipology/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":18,"item":{"@type":"CreativeWork","name":"Swanwick email design","about":"Eyewear","image":"https://moodesign.github.io/modesign/assets/img/work/swanwick/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":19,"item":{"@type":"CreativeWork","name":"The Heartbeat Brand email design","about":"Fashion","image":"https://moodesign.github.io/modesign/assets/img/work/the-heartbeat-brand/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}},
+          {"@type":"ListItem","position":20,"item":{"@type":"CreativeWork","name":"Vintage Stitch email design","about":"Custom apparel","image":"https://moodesign.github.io/modesign/assets/img/work/vintage-stitch/cover.webp","creator":{"@id":"https://moodesign.github.io/modesign/#mo"}}}
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -82,13 +117,37 @@
         <p class="work__hint xin" style="--d:.2s"><span class="hint-mouse">Click a project to see the designs.</span><span class="hint-touch">Tap a project to see the designs.</span></p>
       </div>
       <div class="rail" id="rail">
-        <div class="track" id="track" role="list"></div>
+        <!-- Plain list of the projects for search engines, AI agents and visitors without JavaScript.
+             main.js replaces it with the picture cards. When you change projects.js, change this list
+             and the "Selected email design work" list in the page head too. -->
+        <ul class="track" id="track">
+          <li><a class="plain" href="assets/img/work/you-and-yours/01.webp"><b>You + Yours</b> <span>Kids' supplements, 23 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/kerwell/01.webp"><b>Kerwell</b> <span>Wellness, 28 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/fotp/01.webp"><b>FOTP</b> <span>Dog supplements, 16 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/vagi-vital/01.webp"><b>Vagi Vital</b> <span>Intimate care, 4 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/the-scented-market/01.webp"><b>The Scented Market</b> <span>Candles, 11 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/pergolux/01.webp"><b>PERGOLUX</b> <span>Outdoor living, 8 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/alloura/01.webp"><b>Alloura</b> <span>Fragrance, 19 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/crimpit/01.webp"><b>Crimpit</b> <span>Kitchen gear, 32 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/drivse/01.webp"><b>Drivse</b> <span>Home, 4 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/far-and-away/01.webp"><b>Far &amp; Away</b> <span>Tableware, 21 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/felt-right/01.webp"><b>Felt Right</b> <span>Home décor, 9 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/hanksbelts/01.webp"><b>HanksBelts</b> <span>Leather goods, 2 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/inchinerator/01.webp"><b>Inchinerator</b> <span>Fitness, 4 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/mythos-men/01.webp"><b>Mythos Men</b> <span>Men's skincare, 7 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/ravine/01.webp"><b>RAVINE</b> <span>Outdoor &amp; hunting, 7 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/rivanta/01.webp"><b>Rivanta</b> <span>Portable power, 5 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/sipology/01.webp"><b>Sipology</b> <span>Tea &amp; wellness, 16 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/swanwick/01.webp"><b>Swanwick</b> <span>Eyewear, 5 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/the-heartbeat-brand/01.webp"><b>The Heartbeat Brand</b> <span>Fashion, 7 designs</span></a></li>
+          <li><a class="plain" href="assets/img/work/vintage-stitch/01.webp"><b>Vintage Stitch</b> <span>Custom apparel, 5 designs</span></a></li>
+        </ul>
       </div>
       <div class="work__foot wrap xin" style="--d:.3s">
         <span class="work__count" id="work-count" aria-hidden="true">01 / 20</span>
         <span class="work__bar" aria-hidden="true"><i id="work-bar"></i></span>
       </div>
-      <noscript><p class="wrap">Please enable JavaScript to browse the projects, or <a href="https://drive.google.com/drive/folders/1ox5c9u2JPeI6uI7teL4J5isp4RMNqBIj">view the email examples here</a>.</p></noscript>
+      <noscript><p class="wrap">Each project opens its first design. You can also <a href="https://drive.google.com/drive/folders/1ox5c9u2JPeI6uI7teL4J5isp4RMNqBIj">view the email examples here</a>.</p></noscript>
     </div>
   </section>
 
@@ -108,6 +167,9 @@
         <li class="xin" style="--d:.45s"><a class="crow" href="https://www.upwork.com/fl/moodesign" target="_blank" rel="noopener">
           <span class="crow__text"><span class="crow__label">Upwork</span><span class="crow__value">Hire me on Upwork</span></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+        <li class="xin" style="--d:.55s"><a class="crow" href="https://www.linkedin.com/in/moodesigncorp/" target="_blank" rel="noopener">
+          <span class="crow__text"><span class="crow__label">LinkedIn</span><span class="crow__value">Connect on LinkedIn</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
       </ul>
     </div>
     <!-- The planet: a view over the top of the Earth, drawn in 3D when the browser allows it -->
@@ -116,7 +178,7 @@
 </main>
 
 <footer class="footer">
-  <div class="wrap"><p>&copy; <span id="year">2026</span> MOdesign. All rights reserved.</p>
+  <div class="wrap"><p>&copy; <span id="year">2026</span> Mo Design. All rights reserved.</p>
     <p class="credit">3D model &ldquo;<a href="https://sketchfab.com/3d-models/animated-floating-astronaut-in-space-suit-loop-e2c4b146e58141e4b87917456a9970b1" target="_blank" rel="noopener">Animated Floating Astronaut in Space Suit Loop</a>&rdquo; by LasquetiSpice, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Earth imagery: NASA Blue Marble.</p></div>
 </footer>
 
@@ -148,8 +210,8 @@
   </div>
 </dialog>
 
-<script src="assets/js/projects.js?v=20261217g"></script>
-<script src="assets/js/main.js?v=20261217g"></script>
-<script src="assets/js/space.js?v=20261217g"></script>
+<script src="assets/js/projects.js?v=20261227a"></script>
+<script src="assets/js/main.js?v=20261227a"></script>
+<script src="assets/js/space.js?v=20261227a"></script>
 </body>
 </html>

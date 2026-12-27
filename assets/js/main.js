@@ -108,10 +108,10 @@
   }
 
   var cards = [];
+  if (projects.length) track.textContent = "";   // the plain list in index.html makes way for the cards
   projects.forEach(function (p, i) {
     var card = el("button", "spine is-open");   // every project shows open as a square
     card.type = "button";
-    card.setAttribute("role", "listitem");
     card.setAttribute("data-index", i);
     card.setAttribute("aria-haspopup", "dialog");
     card.setAttribute("aria-label", "View " + p.title + (p.niche ? " (" + p.niche + ")" : ""));
@@ -152,7 +152,7 @@
       }
       openProject(i);
     });
-    track.appendChild(card);
+    var item = el("li"); item.appendChild(card); track.appendChild(item);
     cards.push(card);
   });
 

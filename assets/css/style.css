@@ -196,6 +196,17 @@ h1{font-weight:900;line-height:.95;letter-spacing:-.035em;font-size:clamp(2.75re
 .work__bar{flex:1;max-width:360px;height:2px;background:var(--line);position:relative;overflow:hidden}
 .work__bar i{position:absolute;inset:0;background:var(--blue);transform:scaleX(var(--wp,0));transform-origin:left}
 
+.track > li{flex:none;height:100%}
+
+/* The plain project list from index.html. Only seen without JavaScript: main.js swaps it for the cards */
+html:not(.js) .work__pin{position:relative;height:auto;padding-top:calc(var(--frame) + 40px);padding-bottom:calc(var(--frame) + 40px)}
+html:not(.js) .work__hint,html:not(.js) .work__foot{display:none}
+html:not(.js) .rail{display:block;-webkit-mask-image:none;mask-image:none}
+html:not(.js) .track{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:0 32px;height:auto;padding-right:var(--gutter)}
+.plain{display:block;height:100%;padding:14px 0;border-top:2px solid var(--line);text-decoration:none}
+.plain b{display:block;font-weight:900;line-height:1.2}
+.plain span{color:var(--muted);font-size:.85em}
+
 /* one catalogue spine: a narrow strip that opens into a square */
 .spine{position:relative;flex:none;display:block;width:var(--h);height:100%;overflow:hidden;text-align:left;background:var(--c,var(--panel));color:var(--ink,#fff);
   transition:width .65s var(--ease),transform .5s var(--ease),box-shadow .5s;outline-offset:4px}
@@ -408,8 +419,8 @@ body{background:transparent}
   .work.is-swipe .rail::-webkit-scrollbar{display:none}
   .work.is-swipe .track{--h:min(80vw,52svh);gap:14px;padding-left:var(--gutter);padding-right:var(--gutter);transform:none !important;will-change:auto}
   .work.is-swipe .spine{scroll-snap-align:center}
-  .work.is-swipe .spine:first-child{scroll-snap-align:start}
-  .work.is-swipe .spine:last-child{scroll-snap-align:end}
+  .work.is-swipe li:first-child .spine{scroll-snap-align:start}
+  .work.is-swipe li:last-child .spine{scroll-snap-align:end}
   .work.is-swipe .work__head{padding-bottom:14px}
 }
 /* Phones: heading and counter at the top, projects at the bottom, the astronaut rising between them */
